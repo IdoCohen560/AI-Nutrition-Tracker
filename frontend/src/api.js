@@ -1,3 +1,5 @@
+import { DEMO_TOKEN, demoApi } from './demo/demoApi';
+
 const TOKEN_KEY = 'ai_food_tracker_token';
 const API_BASE = (process.env.REACT_APP_API_URL || '').replace(/\/$/, '');
 
@@ -10,7 +12,10 @@ export function setToken(token) {
   else localStorage.removeItem(TOKEN_KEY);
 }
 
+export const isDemo = () => getToken() === DEMO_TOKEN;
+
 export async function api(path, options = {}) {
+  if (isDemo()) return demoApi(path, options);
   const headers = { ...(options.headers || {}) };
   if (!(options.body instanceof FormData)) {
     headers['Content-Type'] = 'application/json';
@@ -18,7 +23,12 @@ export async function api(path, options = {}) {
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
   const url = /^https?:\/\//.test(path) ? path : `${API_BASE}${path}`;
-  const res = await fetch(url, { ...options, headers });
+  let res;
+  try {
+    res = await fetch(url, { ...options, headers });
+  } catch {
+    throw new Error("Can't reach the NutriBoo server right now. Try the demo instead.");
+  }
   const text = await res.text();
   let data = null;
   if (text) {

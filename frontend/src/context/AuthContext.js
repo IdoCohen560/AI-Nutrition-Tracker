@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { api, getToken, setToken } from '../api';
+import { api, getToken, isDemo, setToken } from '../api';
+import { clearDemo, DEMO_TOKEN, resetDemo } from '../demo/demoApi';
 
 const AuthContext = createContext(null);
 
@@ -53,7 +54,18 @@ export function AuthProvider({ children }) {
     return u;
   };
 
+  // Public demo: a fresh, browser-local copy of the seeded account on every start.
+  const startDemo = async () => {
+    resetDemo();
+    setToken(DEMO_TOKEN);
+    const u = await api('/users/me');
+    setUser(u);
+    setLoading(false);
+    return u;
+  };
+
   const logout = async () => {
+    if (isDemo()) clearDemo();
     try {
       await api('/auth/logout', { method: 'POST' });
     } catch {
@@ -69,6 +81,7 @@ export function AuthProvider({ children }) {
       loading,
       login,
       register,
+      startDemo,
       logout,
       refreshUser,
       setUser,

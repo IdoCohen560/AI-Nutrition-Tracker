@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api';
+import Icon from '../components/Icon';
 
 function localToday() {
   const d = new Date();
@@ -18,6 +19,8 @@ function qtyCount(q) {
   if (q == null) return 1;
   const s = String(q).trim();
   if (!s) return 1;
+  // A bare weight like "156g" is the API's default single serving, not 156 servings.
+  if (/^\d+(?:\.\d+)?\s*g$/i.test(s)) return 1;
   const frac = s.match(/^(\d+)\s*\/\s*(\d+)/);
   if (frac) { const b = Number(frac[2]); return b ? Number(frac[1]) / b : 1; }
   const num = s.match(/^(\d+(?:\.\d+)?)/);
@@ -26,6 +29,8 @@ function qtyCount(q) {
   if (/^half\b/i.test(s)) return 0.5;
   return 1;
 }
+
+const EXAMPLES = ['2 eggs, toast and black coffee', '5 oz salmon with 1 cup brown rice and broccoli', 'greek yogurt with blueberries and granola'];
 
 const MEALS = [
   { value: 'breakfast', label: 'Breakfast' },
@@ -49,7 +54,7 @@ export default function LogFood() {
     : 'lunch';
   const [forDate, setForDate] = useState(initialDate);
   const [mealType, setMealType] = useState(initialMeal);
-  const [text, setText] = useState('');
+  const [text, setText] = useState(() => params.get('text') || '');
   const [items, setItems] = useState([]);
   const [parseConfidence, setParseConfidence] = useState(null);
   const [requiresConfirmation, setRequiresConfirmation] = useState(false);
@@ -208,10 +213,33 @@ export default function LogFood() {
 
   return (
     <div className="page">
-      <h1>Log food</h1>
-      <p className="muted">Describe what you ate in plain English. We&apos;ll parse it and look up nutrition.</p>
+      <div className="page-head">
+        <div>
+          <p className="eyebrow">Log food</p>
+          <h1>What did you eat?</h1>
+          <p className="muted lede">Describe it in plain English. We split it into foods and portions, then look up the nutrition.</p>
+        </div>
+      </div>
 
-      <div className="card">
+      <div className="card log-card">
+        <label className="meal-text">
+          Your meal
+          <textarea
+            rows={3}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="e.g. 2 eggs, toast with butter, and black coffee"
+          />
+        </label>
+        {!text && (
+          <div className="quick-row">
+            <span className="muted small">Try:</span>
+            {EXAMPLES.map((ex) => (
+              <button key={ex} type="button" className="chip" onClick={() => setText(ex)}>{ex}</button>
+            ))}
+          </div>
+        )}
+        <div className="log-meta">
         <label>
           Date
           <input
@@ -221,7 +249,6 @@ export default function LogFood() {
             max={today}
             onChange={(e) => setForDate(e.target.value)}
           />
-          <span className="muted small">You can edit any day this month, up to today.</span>
         </label>
         <label>
           Meal type
@@ -233,15 +260,7 @@ export default function LogFood() {
             ))}
           </select>
         </label>
-        <label>
-          What did you eat?
-          <textarea
-            rows={4}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="e.g. 2 eggs, toast with butter, and black coffee"
-          />
-        </label>
+        </div>
         {favorites.length > 0 && (
           <div className="quick-row">
             <span className="muted small">Favorites:</span>
@@ -253,13 +272,13 @@ export default function LogFood() {
         {recent.length > 0 && (
           <div className="quick-row">
             <span className="muted small">Recent:</span>
-            {recent.map((f) => {
+            {recent.slice(0, 8).map((f) => {
               const fav = favorites.some((x) => x.toLowerCase() === f.toLowerCase());
               return (
                 <span key={f} className="chip-recent">
                   <button type="button" className="chip" onClick={() => appendToText(f)}>{f}</button>
-                  <button type="button" className="star" title={fav ? 'Unfavorite' : 'Add to favorites'} onClick={() => toggleFavorite(f)}>
-                    {fav ? '★' : '☆'}
+                  <button type="button" className={`star ${fav ? 'on' : ''}`} aria-pressed={fav} aria-label={fav ? `Remove ${f} from favorites` : `Add ${f} to favorites`} onClick={() => toggleFavorite(f)}>
+                    <Icon name="star" size={16} filled={fav} />
                   </button>
                 </span>
               );
@@ -271,11 +290,11 @@ export default function LogFood() {
             {busy ? 'Working…' : 'Parse & preview'}
           </button>
           <button type="button" className={`btn ghost ${listening ? 'active' : ''}`} onClick={startVoice}>
-            {listening ? '⏺ Listening…' : '🎤 Voice'}
+            <Icon name="mic" size={18} /> {listening ? 'Listening…' : 'Voice'}
           </button>
         </div>
         <details className="recipe-import">
-          <summary className="muted small">🔗 Import from recipe URL</summary>
+          <summary className="muted small"><Icon name="link" size={16} /> Import from a recipe URL</summary>
           <div className="btn-row" style={{ marginTop: '0.75rem' }}>
             <input
               type="url"
@@ -296,8 +315,7 @@ export default function LogFood() {
 
       {nutritionWarnings.length > 0 && (
         <div className="notice">
-          Estimated nutrition for: {nutritionWarnings.join(', ')} — you can edit values below or pick
-          manually next time.
+          We estimated nutrition for {nutritionWarnings.join(', ')}. Check the numbers below before saving.
         </div>
       )}
 
@@ -306,21 +324,22 @@ export default function LogFood() {
           <h2>Review items</h2>
           {requiresConfirmation && (
             <p className="notice">
-              Parse confidence is below 80% — please confirm or edit items before saving.
+              Parse confidence is below 80%. Check the items before saving.
             </p>
           )}
           <p className="muted small" style={{ marginTop: 0 }}>
             <em>Qty</em> is the number of servings of this food. Change it and nutrition auto-rescales.
           </p>
-          <table className="data-table">
+          <div className="table-scroll">
+          <table className="data-table review-table">
             <thead>
               <tr>
                 <th>Name</th>
                 <th>Qty</th>
                 <th>kcal</th>
-                <th>P</th>
-                <th>C</th>
-                <th>F</th>
+                <th><abbr title="Protein (g)">P</abbr></th>
+                <th><abbr title="Carbs (g)">C</abbr></th>
+                <th><abbr title="Fat (g)">F</abbr></th>
               </tr>
             </thead>
             <tbody>
@@ -330,6 +349,7 @@ export default function LogFood() {
                     <input
                       className="table-input"
                       value={it.name}
+                      aria-label={`Food name for ${it.name}`}
                       onChange={(e) => updateItem(i, 'name', e.target.value)}
                     />
                   </td>
@@ -340,6 +360,7 @@ export default function LogFood() {
                       step="0.5"
                       className="table-input narrow"
                       value={qtyCount(it.quantity)}
+                      aria-label={`Servings for ${it.name}`}
                       onChange={(e) => updateItem(i, 'quantity', e.target.value)}
                       onBlur={() => rescaleItem(i)}
                       onKeyDown={(e) => {
@@ -353,6 +374,7 @@ export default function LogFood() {
                       type="number"
                       className="table-input narrow"
                       value={it.calories}
+                      aria-label={`Calories for ${it.name}`}
                       onChange={(e) => updateItem(i, 'calories', Number(e.target.value))}
                     />
                   </td>
@@ -362,6 +384,7 @@ export default function LogFood() {
                       step="0.1"
                       className="table-input narrow"
                       value={it.protein_g}
+                      aria-label={`Protein grams for ${it.name}`}
                       onChange={(e) => updateItem(i, 'protein_g', Number(e.target.value))}
                     />
                   </td>
@@ -371,6 +394,7 @@ export default function LogFood() {
                       step="0.1"
                       className="table-input narrow"
                       value={it.carbs_g}
+                      aria-label={`Carbs grams for ${it.name}`}
                       onChange={(e) => updateItem(i, 'carbs_g', Number(e.target.value))}
                     />
                   </td>
@@ -380,13 +404,25 @@ export default function LogFood() {
                       step="0.1"
                       className="table-input narrow"
                       value={it.fat_g}
+                      aria-label={`Fat grams for ${it.name}`}
                       onChange={(e) => updateItem(i, 'fat_g', Number(e.target.value))}
                     />
                   </td>
                 </tr>
               ))}
             </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">Total</th>
+                <td />
+                <td>{Math.round(items.reduce((a, it) => a + (Number(it.calories) || 0), 0))}</td>
+                {['protein_g', 'carbs_g', 'fat_g'].map((k) => (
+                  <td key={k}>{Math.round(items.reduce((a, it) => a + (Number(it[k]) || 0), 0) * 10) / 10}</td>
+                ))}
+              </tr>
+            </tfoot>
           </table>
+          </div>
           <div className="btn-row">
             <button type="button" className="btn primary" disabled={busy} onClick={saveEntry}>
               Save log entry

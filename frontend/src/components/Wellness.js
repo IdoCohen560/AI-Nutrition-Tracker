@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api, getToken } from '../api';
+import Icon from './Icon';
 
 const tz = () => new Date().getTimezoneOffset();
 const todayISO = () => {
@@ -45,7 +46,7 @@ export function WeightCard({ user, onSaved }) {
 
   return (
     <div className="card">
-      <div className="card-header"><h2>Weight</h2></div>
+      <div className="card-header"><h3>Weight</h3></div>
       <div className="weight-input">
         <input type="number" step="0.1" placeholder={`Today's weight (${unit})`} value={val} onChange={(e) => setVal(e.target.value)} />
         <button type="button" className="btn primary small" disabled={busy || !val} onClick={save}>
@@ -111,12 +112,12 @@ export function WaterCard({ user, onUpdated, date }) {
   return (
     <div className="card">
       <div className="card-header">
-        <h2>Water</h2>
+        <h3>Water</h3>
         <span className="muted small">{cups} / {goal} cups</span>
       </div>
-      <div className="water-cells">
+      <div className="water-cells" role="img" aria-label={`${cups} of ${goal} cups`}>
         {cells.map((filled, i) => (
-          <span key={i} className={`water-cell ${filled ? 'on' : ''}`}>💧</span>
+          <span key={i} className={`water-cell ${filled ? 'on' : ''}`}><Icon name="drop" size={18} filled={filled} /></span>
         ))}
       </div>
       <div className="progress-track" style={{ marginTop: '0.5rem' }}>
@@ -270,7 +271,7 @@ export function FastingCard() {
   if (!status.active) {
     return (
       <div className="card">
-        <div className="card-header"><h2>Fasting</h2></div>
+        <div className="card-header"><h3>Fasting</h3></div>
         <label>
           Target hours
           <select value={target} onChange={(e) => setTarget(Number(e.target.value))}>
@@ -300,7 +301,7 @@ export function FastingCard() {
   };
   return (
     <div className="card">
-      <div className="card-header"><h2>Fasting</h2><span className="muted small">{tgt}h goal</span></div>
+      <div className="card-header"><h3>Fasting</h3><span className="muted small">{tgt}h goal</span></div>
       <p className="stat-big" style={{ margin: 0, fontVariantNumeric: 'tabular-nums' }}>{fmt(elapsedSec)}</p>
       <p className="muted small">{remainingSec > 0 ? `${fmt(remainingSec)} remaining` : `Goal reached! +${fmt(elapsedSec - tgt * 3600)} over`}</p>
       <div className="progress-track"><div className="progress-fill" style={{ width: `${pct}%` }} /></div>
@@ -326,7 +327,7 @@ export function StatsCard({ refreshKey }) {
       <div className="stats-grid">
         <div>
           <p className="muted small" style={{ margin: 0 }}>Streak</p>
-          <p className="stat-big" style={{ margin: 0 }}>🔥 {stats.streak_days}</p>
+          <p className="stat-big streak" style={{ margin: 0 }}><Icon name="flame" size={26} /> {stats.streak_days}</p>
           <p className="muted small">{stats.streak_days === 1 ? 'day' : 'days'}</p>
         </div>
         <div>
@@ -371,7 +372,7 @@ export function AdaptiveTargetCard({ user, onApplied }) {
   if (!data) {
     return (
       <div className="card adaptive-card">
-        <div className="card-header"><h2>Adaptive target</h2></div>
+        <div className="card-header"><h3>Adaptive target</h3></div>
         <p className="muted">{err || 'Computing…'}</p>
       </div>
     );
@@ -384,7 +385,7 @@ export function AdaptiveTargetCard({ user, onApplied }) {
   return (
     <div className="card adaptive-card">
       <div className="card-header">
-        <h2>Adaptive target</h2>
+        <h3>Adaptive target</h3>
         <span className="muted small">suggested</span>
       </div>
       <p className="delta">{suggested.toLocaleString()} <span className="muted small">kcal/day</span></p>
@@ -455,7 +456,7 @@ export function StepsCard({ date } = {}) {
   return (
     <div className="card">
       <div className="card-header">
-        <h2>Steps</h2>
+        <h3>Steps</h3>
         <span className="muted small">today · ~{burnedKcal} kcal</span>
       </div>
       <div className="steps-input">
@@ -472,7 +473,7 @@ export function StepsCard({ date } = {}) {
         </button>
       </div>
       <p className="muted small" style={{ marginTop: '0.35rem' }}>
-        Manual for now — Apple Health / Google Fit sync coming later.
+        Manual entry for now. Apple Health and Google Fit sync are on the roadmap.
       </p>
       {err && <p className="error-banner">{err}</p>}
     </div>

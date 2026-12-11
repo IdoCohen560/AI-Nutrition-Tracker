@@ -1,20 +1,31 @@
 :root {
-  --bg: #f4f0e8;
+  /* Warm paper + forest green. Neutrals are tinted toward the brand hue, never pure gray. */
+  --bg: #f6f2ea;
   --surface: #fffdf8;
-  --surface-2: #f4f0e8;
-  --text: #1c1b19;
-  --muted: #5c574e;
-  --border: #dcd4c8;
-  --accent: #2d6a5d;
-  --accent-hover: #245548;
-  --accent-2: #c45c3e;
-  --danger: #a33f3f;
-  --success: #2d6a5d;
-  --chart-protein: #2d6a5d;
-  --chart-carbs: #c45c3e;
-  --chart-fat: #d4a03c;
-  --radius: 12px;
-  --shadow: 0 8px 28px rgba(28, 27, 25, 0.08);
+  --surface-2: #efe9dd;
+  --text: #1e1c18;
+  --muted: #5f594f;
+  --border: #e4dccd;
+  --border-strong: #cdc3b0;
+  --accent: #1f6b50;
+  --accent-hover: #185a43;
+  --accent-soft: #e2eee6;
+  --on-accent: #fffdf8;
+  --accent-2: #b8452a;
+  --danger: #a4372d;
+  --danger-soft: #fbe9e5;
+  --success: #1f6b50;
+  --gold-soft: #fbf0d6;
+  /* Macro palette: passes the dataviz validator (lightness band, chroma, CVD >= 7.7 with labels). */
+  --chart-protein: #16805a;
+  --chart-carbs: #b8452a;
+  --chart-fat: #e0a526;
+  --radius: 14px;
+  --radius-sm: 9px;
+  --shadow: 0 1px 2px rgba(60, 45, 20, 0.05), 0 6px 20px rgba(60, 45, 20, 0.06);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --font-body: 'Source Sans 3', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: Fraunces, Georgia, serif;
 }
 
 * {
@@ -23,7 +34,8 @@
 
 body {
   margin: 0;
-  font-family: 'Source Sans 3', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  font-family: var(--font-body);
+  font-size: 16px;
   background: var(--bg);
   color: var(--text);
   line-height: 1.5;
@@ -33,9 +45,14 @@ body {
 h1,
 h2,
 h3 {
-  font-family: Fraunces, Georgia, 'Apple Color Emoji', 'Segoe UI Emoji', serif;
-  font-weight: 600;
   line-height: 1.2;
+  font-weight: 600;
+}
+
+h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 code {
@@ -55,12 +72,34 @@ input,
 select,
 textarea {
   font: inherit;
+  color: var(--text);
   width: 100%;
-  padding: 0.65rem 0.75rem;
-  border-radius: 8px;
-  border: 1px solid var(--border);
+  min-height: 44px;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
   background: var(--surface);
   margin-top: 0.35rem;
+  transition: border-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
+}
+
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: var(--muted);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 label {
@@ -73,4 +112,13 @@ label {
 button {
   font: inherit;
   cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

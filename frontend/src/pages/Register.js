@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import AuthShell from '../components/AuthShell';
 import { useAuth } from '../context/AuthContext';
 
 export default function Register() {
@@ -25,10 +26,8 @@ export default function Register() {
   }
 
   return (
-    <div className="auth-page">
-      <div className="auth-card">
-        <img src="/logo192.png" alt="NutriBoo AI" className="auth-logo" />
-        <h1>Create account</h1>
+    <AuthShell>
+        <h2>Create account</h2>
         <p className="muted">Your data is saved between sessions.</p>
         <form onSubmit={submit}>
           {err && <div className="error-banner">{err}</div>}
@@ -52,14 +51,13 @@ export default function Register() {
               autoComplete="new-password"
             />
           </label>
-          <button type="submit" className="btn primary">
-            Register
+          <button type="submit" className="btn primary block">
+            Create account
           </button>
         </form>
         <p className="auth-footer">
           Already have an account? <Link to="/login">Log in</Link>
         </p>
-      </div>
-    </div>
+    </AuthShell>
   );
 }

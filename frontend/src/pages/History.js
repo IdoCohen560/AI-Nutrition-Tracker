@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api';
+import Icon from '../components/Icon';
 import UnitToggle from '../components/UnitToggle';
 import { useAuth } from '../context/AuthContext';
 
@@ -134,7 +135,9 @@ function ViewHistory({ dateParam, setParams, today, monthStart }) {
   }, [dateParam]);
 
   const byDate = entries.reduce((acc, e) => {
-    const d = e.created_at?.slice(0, 10) || '?';
+    // created_at is naive UTC; bucket by the viewer's local day, like the API's tz filter does.
+    const t = e.created_at ? new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(e.created_at) ? e.created_at : `${e.created_at}Z`) : null;
+    const d = t ? `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}` : '?';
     if (!acc[d]) acc[d] = { total: 0, items: [] };
     acc[d].total += e.total_calories;
     acc[d].items.push(e);
@@ -175,12 +178,8 @@ function ViewHistory({ dateParam, setParams, today, monthStart }) {
                 <ul className="entry-list">
                   {items.map((e) => (
                     <li key={e.id} className="entry-row">
-                      <div>
-                        <span className="muted">{e.total_calories} kcal</span>
-                        <p className="small muted">
-                          {e.description_text || e.items?.map((i) => i.name).join(', ')}
-                        </p>
-                      </div>
+                      <span className="item-name">{e.description_text || e.items?.map((i) => i.name).join(', ')}</span>
+                      <span className="item-kcal">{e.total_calories} kcal</span>
                     </li>
                   ))}
                 </ul>
@@ -353,12 +352,8 @@ function EditHistory({ today, monthStart, initialDate }) {
             <ul className="entry-list">
               {items.map((e) => (
                 <li key={e.id} className="entry-row">
-                  <div>
-                    <span className="muted">{e.total_calories} kcal</span>
-                    <p className="small muted">
-                      {e.description_text || e.items?.map((i) => i.name).join(', ')}
-                    </p>
-                  </div>
+                  <span className="item-name">{e.description_text || e.items?.map((i) => i.name).join(', ')}</span>
+                  <span className="item-kcal">{e.total_calories} kcal</span>
                   <button type="button" className="btn danger ghost small" onClick={() => setConfirmEntry(e)}>
                     Delete
                   </button>
@@ -412,7 +407,7 @@ function EditHistory({ today, monthStart, initialDate }) {
             Deleted <strong>{undoItem.entry.meal_type}</strong> from {fmtDate(undoItem.date)}
           </span>
           <button type="button" className="btn linkish" onClick={undoDelete}>Undo</button>
-          <button type="button" className="btn linkish" aria-label="Dismiss" onClick={() => setUndoItem(null)}>✕</button>
+          <button type="button" className="btn linkish" aria-label="Dismiss" onClick={() => setUndoItem(null)}><Icon name="x" size={16} /></button>
         </div>
       )}
     </>
@@ -467,7 +462,7 @@ function DayWeight({ date, canEdit, existing, useMetric, onChange }) {
   if (!editing) {
     return (
       <div className="day-weight-row">
-        <span className="muted small">⚖️ Weight:</span>
+        <span className="muted small day-weight-label"><Icon name="scale" size={16} /> Weight</span>
         {existing ? (
           <>
             <strong>{existingDisplay.toFixed(1)} {unit}</strong>
@@ -491,7 +486,7 @@ function DayWeight({ date, canEdit, existing, useMetric, onChange }) {
 
   return (
     <div className="day-weight-row">
-      <span className="muted small">⚖️ Weight:</span>
+      <span className="muted small day-weight-label"><Icon name="scale" size={16} /> Weight</span>
       <input
         type="number" step="0.1" min="0"
         value={val} onChange={(e) => setVal(e.target.value)}

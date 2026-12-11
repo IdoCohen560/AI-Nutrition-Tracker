@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import AuthShell from '../components/AuthShell';
 import { useAuth } from '../context/AuthContext';
 
 export default function Login() {
@@ -21,11 +22,9 @@ export default function Login() {
   }
 
   return (
-    <div className="auth-page">
-      <div className="auth-card">
-        <img src="/logo192.png" alt="NutriBoo AI" className="auth-logo" />
-        <h1>Sign in</h1>
-        <p className="muted">NutriBoo AI — pick up where you left off.</p>
+    <AuthShell>
+        <h2>Sign in</h2>
+        <p className="muted">Welcome back. Pick up where you left off.</p>
         <form onSubmit={submit}>
           {err && <div className="error-banner">{err}</div>}
           <label>
@@ -48,14 +47,13 @@ export default function Login() {
               autoComplete="current-password"
             />
           </label>
-          <button type="submit" className="btn primary">
+          <button type="submit" className="btn primary block">
             Log in
           </button>
         </form>
         <p className="auth-footer">
           New here? <Link to="/register">Create an account</Link>
         </p>
-      </div>
-    </div>
+    </AuthShell>
   );
 }

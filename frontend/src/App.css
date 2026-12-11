@@ -408,3 +408,10 @@ ul.entry-list > li.entry-row p { margin: 0.25rem 0 0; overflow-wrap: anywhere; }
 .undo-toast .btn.linkish { color: #ffd58a; }
 .undo-toast .btn.linkish:hover { color: var(--surface); }
 @keyframes undo-rise { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* ---------- touch: 44px targets on coarse pointers (ui-ux-pro-max touch rule) ---------- */
+@media (pointer: coarse) {
+  .brand, .btn.small, .btn.linkish, .chip, .range-toggle button, .nav-logout, .tab-bar a { min-height: 44px; }
+  .star { width: 44px; height: 44px; }
+  .auth-footer a { display: inline-block; padding: 0.6rem 0.25rem; }
+}

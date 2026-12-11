@@ -51,7 +51,7 @@ export default function AppLayout() {
       {demo && (
         <div className="demo-bar" role="status">
           <span>
-            <strong>Demo account.</strong> Sample data lives only in this browser, so explore and log freely.
+            <strong>Demo data, stored in your browser.</strong> Explore and log freely; nothing is sent to a server.
           </span>
           <button type="button" className="btn linkish small" onClick={handleReset}>
             <Icon name="reset" size={16} /> Reset demo

@@ -27,7 +27,7 @@ export function DemoButton({ className = 'btn primary demo-cta' }) {
 
 export default function AuthShell({ children }) {
   return (
-    <div className="auth-page">
+    <main className="auth-page">
       <section className="auth-pitch" aria-labelledby="pitch-title">
         <img src="/logo512.png" alt="NutriBoo AI mascot holding a salad bowl" className="auth-mascot" width="120" height="120" />
         <h1 id="pitch-title">Know what&apos;s on your plate, down to the zinc.</h1>
@@ -48,6 +48,6 @@ export default function AuthShell({ children }) {
         </div>
       </section>
       <div className="auth-card">{children}</div>
-    </div>
+    </main>
   );
 }

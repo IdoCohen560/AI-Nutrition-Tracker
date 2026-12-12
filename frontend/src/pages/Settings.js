@@ -36,6 +36,7 @@ export default function Settings() {
       {err && <div className="error-banner">{err}</div>}
 
       <ProfileForm initial={user} onSubmit={handleSubmit} submitLabel="Save profile" busy={busy}>
+        {ok && <span className="muted small" role="status">{ok}</span>}
         <button
           type="button"
           className="btn danger"

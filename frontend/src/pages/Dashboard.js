@@ -126,7 +126,7 @@ export default function Dashboard() {
           <WaterCard user={user} onUpdated={refreshUser} date={isToday ? undefined : date} />
           <StepsCard date={isToday ? undefined : date} />
           <FastingCard />
-          <AdaptiveTargetCard user={user} onApplied={refreshUser} />
+          <AdaptiveTargetCard user={user} onApplied={() => { refreshUser(); load(); }} />
         </div>
         <WeightCard user={user} onSaved={refreshUser} />
       </section>
@@ -164,7 +164,7 @@ function CaloriesCard({ cal, range }) {
         <dl className="kv">
           <div><dt>Eaten</dt><dd>{fmtNum(cal?.consumed)}</dd></div>
           <div><dt>{range === 'weekly' ? 'Weekly budget' : 'Budget'}</dt><dd>{fmtNum(budget)}</dd></div>
-          <div><dt>Burned</dt><dd>{fmtNum(cal?.burned)}</dd></div>
+          {cal?.burned > 0 && <div><dt>Burned</dt><dd>{fmtNum(cal.burned)}</dd></div>}
         </dl>
       </div>
       {budget == null && <p className="notice">Set a daily goal in Settings to track your budget.</p>}

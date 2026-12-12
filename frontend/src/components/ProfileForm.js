@@ -51,6 +51,8 @@ function bmiLabel(b) {
   return 'Obese';
 }
 
+const r1 = (n) => Math.round(n * 10) / 10;
+
 export default function ProfileForm({ initial, onSubmit, submitLabel = 'Save', busy = false, children }) {
   const [sex, setSex] = useState(initial?.sex || '');
   const [dob, setDob] = useState(initial?.date_of_birth || '');
@@ -58,12 +60,12 @@ export default function ProfileForm({ initial, onSubmit, submitLabel = 'Save', b
   // Height: metric uses cm; imperial uses ft + in split.
   const initTotalIn = initial?.height_cm ? initial.height_cm / 2.54 : null;
   const [heightCm, setHeightCm] = useState(
-    initial?.height_cm ? String(initial.height_cm) : ''
+    initial?.height_cm ? String(r1(initial.height_cm)) : ''
   );
   const [heightFt, setHeightFt] = useState(initTotalIn != null ? String(Math.floor(initTotalIn / 12)) : '');
   const [heightIn, setHeightIn] = useState(initTotalIn != null ? String(Math.round(initTotalIn - Math.floor(initTotalIn / 12) * 12)) : '');
   const [weight, setWeight] = useState(
-    initial?.weight_kg ? (initMetric ? initial.weight_kg : Math.round(initial.weight_kg * 2.20462 * 10) / 10).toString() : ''
+    initial?.weight_kg ? r1(initMetric ? initial.weight_kg : initial.weight_kg * 2.20462).toString() : ''
   );
   const [activity, setActivity] = useState(initial?.activity_level || '');
   const [goal, setGoal] = useState(initial?.fitness_goal || '');
@@ -81,7 +83,7 @@ export default function ProfileForm({ initial, onSubmit, submitLabel = 'Save', b
     setDob(initial.date_of_birth || '');
     {
       const m = initial.use_metric ?? false;
-      setHeightCm(initial.height_cm ? String(initial.height_cm) : '');
+      setHeightCm(initial.height_cm ? String(r1(initial.height_cm)) : '');
       if (initial.height_cm) {
         const totIn = initial.height_cm / 2.54;
         setHeightFt(String(Math.floor(totIn / 12)));
@@ -89,7 +91,7 @@ export default function ProfileForm({ initial, onSubmit, submitLabel = 'Save', b
       } else {
         setHeightFt(''); setHeightIn('');
       }
-      setWeight(initial.weight_kg ? (m ? initial.weight_kg : Math.round(initial.weight_kg * 2.20462 * 10) / 10).toString() : '');
+      setWeight(initial.weight_kg ? r1(m ? initial.weight_kg : initial.weight_kg * 2.20462).toString() : '');
     }
     setActivity(initial.activity_level || '');
     setGoal(initial.fitness_goal || '');
@@ -100,6 +102,22 @@ export default function ProfileForm({ initial, onSubmit, submitLabel = 'Save', b
     setCalorieGoal(initial.daily_calorie_goal?.toString() || '');
     setUseMetric(initial.use_metric ?? false);
   }, [initial]);
+
+  // Switching units converts what is in the fields, so 146.6 lb doesn't become 146.6 kg.
+  function switchUnits(metric) {
+    if (metric === useMetric) return;
+    const wv = parseFloat(weight);
+    if (!Number.isNaN(wv)) setWeight(String(r1(metric ? wv / 2.20462 : wv * 2.20462)));
+    if (metric) {
+      const totIn = (parseFloat(heightFt) || 0) * 12 + (parseFloat(heightIn) || 0);
+      if (totIn) setHeightCm(String(r1(totIn * 2.54)));
+    } else if (parseFloat(heightCm)) {
+      const totIn = parseFloat(heightCm) / 2.54;
+      setHeightFt(String(Math.floor(totIn / 12)));
+      setHeightIn(String(Math.round(totIn - Math.floor(totIn / 12) * 12)));
+    }
+    setUseMetric(metric);
+  }
 
   const w = parseFloat(weight);
   // Resolve height in cm regardless of unit system
@@ -177,8 +195,8 @@ export default function ProfileForm({ initial, onSubmit, submitLabel = 'Save', b
         <div className="card-header">
           <h2>Basics</h2>
           <div className="range-toggle small" style={{ maxWidth: 160 }}>
-            <button type="button" className={useMetric ? 'active' : ''} onClick={() => setUseMetric(true)}>Metric</button>
-            <button type="button" className={!useMetric ? 'active' : ''} onClick={() => setUseMetric(false)}>Imperial</button>
+            <button type="button" className={useMetric ? 'active' : ''} onClick={() => switchUnits(true)}>Metric</button>
+            <button type="button" className={!useMetric ? 'active' : ''} onClick={() => switchUnits(false)}>Imperial</button>
           </div>
         </div>
         <div className="grid-2">

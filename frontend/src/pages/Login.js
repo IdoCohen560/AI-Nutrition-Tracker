@@ -9,15 +9,19 @@ export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
 
   async function submit(e) {
     e.preventDefault();
     setErr('');
+    setBusy(true);
     try {
       const u = await login(email, password);
       nav(u.onboarding_completed ? '/dashboard' : '/onboarding', { replace: true });
     } catch (ex) {
       setErr(ex.message || 'Login failed');
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -47,8 +51,8 @@ export default function Login() {
               autoComplete="current-password"
             />
           </label>
-          <button type="submit" className="btn primary block">
-            Log in
+          <button type="submit" className="btn primary block" disabled={busy}>
+            {busy ? 'Signing in…' : 'Log in'}
           </button>
         </form>
         <p className="auth-footer">

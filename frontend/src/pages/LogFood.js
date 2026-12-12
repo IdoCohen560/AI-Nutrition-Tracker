@@ -68,6 +68,12 @@ export default function LogFood() {
   const [recipeUrl, setRecipeUrl] = useState('');
   const [recipeTitle, setRecipeTitle] = useState('');
   const recogRef = useRef(null);
+  const reviewRef = useRef(null);
+
+  // The review table (and its Save button) renders below the fold; bring it into view once items arrive.
+  useEffect(() => {
+    if (items.length) reviewRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [items.length]);
 
   useEffect(() => {
     api('/stats?tz=' + new Date().getTimezoneOffset()).then((s) => setRecent(s.recent_foods || [])).catch(() => {});
@@ -320,7 +326,7 @@ export default function LogFood() {
       )}
 
       {items.length > 0 && (
-        <div className="card">
+        <div className="card" ref={reviewRef} style={{ scrollMarginTop: '5rem' }}>
           <h2>Review items</h2>
           {requiresConfirmation && (
             <p className="notice">

@@ -9,6 +9,7 @@ export default function Register() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
 
   async function submit(e) {
     e.preventDefault();
@@ -17,11 +18,14 @@ export default function Register() {
       setErr('Password must be at least 6 characters.');
       return;
     }
+    setBusy(true);
     try {
       await register(email, password);
       nav('/onboarding', { replace: true });
     } catch (ex) {
       setErr(ex.message || 'Registration failed');
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -51,8 +55,8 @@ export default function Register() {
               autoComplete="new-password"
             />
           </label>
-          <button type="submit" className="btn primary block">
-            Create account
+          <button type="submit" className="btn primary block" disabled={busy}>
+            {busy ? 'Creating account…' : 'Create account'}
           </button>
         </form>
         <p className="auth-footer">

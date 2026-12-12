@@ -25,7 +25,7 @@ export async function api(path, options = {}) {
   const url = /^https?:\/\//.test(path) ? path : `${API_BASE}${path}`;
   let res;
   try {
-    res = await fetch(url, { ...options, headers });
+    res = await fetch(url, { signal: AbortSignal.timeout(20000), ...options, headers });
   } catch {
     throw new Error("Can't reach the NutriBoo server right now. Try the demo instead.");
   }

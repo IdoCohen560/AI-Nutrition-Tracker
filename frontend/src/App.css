@@ -245,7 +245,7 @@
 .add-link { align-self: flex-start; margin-top: auto; margin-left: -0.5rem; color: var(--accent); }
 
 .suggestions { margin-top: 1.25rem; background: linear-gradient(180deg, var(--accent-soft), var(--surface) 70%); }
-.rec-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.6rem; }
+.rec-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 0.6rem; }
 .rec-list li {
   display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
   padding: 0.65rem 0.75rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
@@ -309,6 +309,16 @@
 .review-table tfoot th, .review-table tfoot td { font-weight: 700; border-bottom: 0; font-variant-numeric: tabular-nums; }
 .table-input { width: 100%; margin: 0; min-height: 38px; padding: 0.4rem 0.5rem; }
 .table-input.narrow { max-width: 5.5rem; }
+/* Phone: fit all six review columns instead of clipping P/C/F off-screen. */
+@media (max-width: 640px) {
+  .review-table { min-width: 0; }
+  .review-table th, .review-table td { padding-left: 0.15rem; padding-right: 0.15rem; }
+  .review-table .table-input { padding: 0.35rem 0.25rem; font-size: 0.8125rem; }
+  .review-table td:first-child { width: 30%; }
+  .review-table .table-input.narrow { max-width: 3.4rem; padding: 0.35rem 0.15rem; text-align: center; -moz-appearance: textfield; appearance: textfield; }
+  .review-table .table-input.narrow::-webkit-inner-spin-button,
+  .review-table .table-input.narrow::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+}
 
 /* ---------- history ---------- */
 .entry-list { list-style: none; padding: 0; margin: 0; }
@@ -375,7 +385,7 @@ ul.entry-list > li.entry-row p { margin: 0.25rem 0 0; overflow-wrap: anywhere; }
 .cal-cal { color: var(--accent); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cal-pro { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cal-grid.month .cal-cell { min-height: 60px; }
-@media (max-width: 520px) { .cal-cell { min-height: 58px; padding: 4px; } .cal-day-stats { font-size: 0.62rem; } }
+@media (max-width: 520px) { .cal-cell { min-height: 58px; padding: 4px; } .cal-day-stats { font-size: 0.62rem; } .cal-unit { display: none; } }
 
 /* ---------- admin ---------- */
 .role-tag { padding: 0.15rem 0.5rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; white-space: nowrap; display: inline-block; }

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { api } from '../api';
+import { api, isDemo } from '../api';
 import { useAuth } from '../context/AuthContext';
 import ProfileForm from '../components/ProfileForm';
 
@@ -30,7 +30,7 @@ export default function Settings() {
   return (
     <div className="page" style={{ maxWidth: 720, margin: '0 auto' }}>
       <h1>Profile &amp; goals</h1>
-      <p className="muted">Signed in as {user?.email}</p>
+      <p className="muted">{isDemo() ? 'Demo account, stored only in this browser' : `Signed in as ${user?.email}`}</p>
 
       {ok && <div className="success-banner">{ok}</div>}
       {err && <div className="error-banner">{err}</div>}
@@ -45,7 +45,7 @@ export default function Settings() {
             nav('/login', { replace: true });
           }}
         >
-          Log out
+          {isDemo() ? 'Exit demo' : 'Log out'}
         </button>
       </ProfileForm>
     </div>

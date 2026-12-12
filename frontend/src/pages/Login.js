@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import AuthShell from '../components/AuthShell';
+import AuthShell, { DemoButton } from '../components/AuthShell';
 import { useAuth } from '../context/AuthContext';
 
 export default function Login() {
@@ -30,7 +30,7 @@ export default function Login() {
         <h2>Sign in</h2>
         <p className="muted">Welcome back. Pick up where you left off.</p>
         <form onSubmit={submit}>
-          {err && <div className="error-banner">{err}</div>}
+          {err && <div className="error-banner">{err}{/demo/i.test(err) && <> <DemoButton className="btn linkish small" /></>}</div>}
           <label>
             Email
             <input

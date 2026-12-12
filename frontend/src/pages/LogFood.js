@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { api } from '../api';
+import { api, isDemo } from '../api';
 import Icon from '../components/Icon';
 
 function localToday() {
@@ -28,6 +28,15 @@ function qtyCount(q) {
   if (/^(a|an|one)\b/i.test(s)) return 1;
   if (/^half\b/i.test(s)) return 0.5;
   return 1;
+}
+
+// Swap the count in a parsed quantity and keep its unit: ("5 oz Salmon", 6) -> "6 oz Salmon".
+function withCount(q, n) {
+  const s = String(q ?? '').trim();
+  const g = s.match(/^(\d+(?:\.\d+)?)\s*g$/i); // bare weight = one serving
+  if (g) return `${Math.round(n * Number(g[1]))}g`;
+  const lead = s.match(/^(?:\d+\s*\/\s*\d+|\d+(?:\.\d+)?|(?:a|an|one|half)\b)\s*(.*)$/i);
+  return lead ? `${n} ${lead[1]}`.trim() : String(n);
 }
 
 const EXAMPLES = ['2 eggs, toast and black coffee', '5 oz salmon with 1 cup brown rice and broccoli', 'greek yogurt with blueberries and granola'];
@@ -169,20 +178,22 @@ export default function LogFood() {
     });
   }
 
+  // Apply a pending Qty edit: same item if unchanged/invalid, else the server's rescaled item (unit kept).
+  async function applyDraft({ qtyDraft, ...it }) {
+    const n = Number(qtyDraft);
+    if (qtyDraft == null || !(n > 0) || n === qtyCount(it.quantity)) return it;
+    return api('/logs/rescale', {
+      method: 'POST',
+      body: JSON.stringify({ name: it.name, quantity: withCount(it.quantity, n) }),
+    });
+  }
+
   async function rescaleItem(idx) {
     const it = items[idx];
-    if (!it) return;
-    try {
-      const rescaled = await api('/logs/rescale', {
-        method: 'POST',
-        body: JSON.stringify({ name: it.name, quantity: it.quantity || null }),
-      });
-      setItems((prev) => {
-        const next = [...prev];
-        next[idx] = rescaled;
-        return next;
-      });
-    } catch (ex) { setErr(ex.message); }
+    if (!it || it.qtyDraft == null) return;
+    let next;
+    try { next = await applyDraft(it); } catch (ex) { setErr(ex.message); next = { ...it, qtyDraft: undefined }; }
+    setItems((prev) => prev.map((p, i) => (i === idx && p === it ? next : p))); // drop if the row changed meanwhile
   }
 
   async function saveEntry() {
@@ -194,8 +205,10 @@ export default function LogFood() {
     setBusy(true);
     try {
       const tzOffset = new Date().getTimezoneOffset();
+      // Save can be clicked straight from a Qty field, before its blur rescale lands; apply drafts here too.
+      const finalItems = await Promise.all(items.map(applyDraft));
       // One log entry per parsed item — keeps History rows granular.
-      for (const item of items) {
+      for (const item of finalItems) {
         await api('/logs', {
           method: 'POST',
           body: JSON.stringify({
@@ -299,7 +312,7 @@ export default function LogFood() {
             <Icon name="mic" size={18} /> {listening ? 'Listening…' : 'Voice'}
           </button>
         </div>
-        <details className="recipe-import">
+        {!isDemo() && <details className="recipe-import">
           <summary className="muted small"><Icon name="link" size={16} /> Import from a recipe URL</summary>
           <div className="btn-row" style={{ marginTop: '0.75rem' }}>
             <input
@@ -314,7 +327,7 @@ export default function LogFood() {
             </button>
           </div>
           {recipeTitle && <p className="muted small">Loaded: {recipeTitle}</p>}
-        </details>
+        </details>}
         {nlpError && <div className="error-banner">{nlpError}</div>}
         {err && <div className="error-banner">{err}</div>}
       </div>
@@ -365,9 +378,9 @@ export default function LogFood() {
                       min="0"
                       step="0.5"
                       className="table-input narrow"
-                      value={qtyCount(it.quantity)}
+                      value={it.qtyDraft ?? qtyCount(it.quantity)}
                       aria-label={`Servings for ${it.name}`}
-                      onChange={(e) => updateItem(i, 'quantity', e.target.value)}
+                      onChange={(e) => updateItem(i, 'qtyDraft', e.target.value)}
                       onBlur={() => rescaleItem(i)}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); }

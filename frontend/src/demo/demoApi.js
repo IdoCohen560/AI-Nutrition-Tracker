@@ -25,6 +25,23 @@ const TOTAL_FIELDS = [
   ['total_added_sugars_g', 'added_sugars_g'],
 ];
 
+// Keyword filter so the demo's suggestions honor Settings > Diet (the server applies its own rules).
+// Matched at word starts, so 'egg' skips 'veggie' and 'almond' skips nothing it shouldn't.
+const MEAT = ['chicken', 'turkey', 'steak', 'sirloin', 'beef', 'pork', 'bacon', 'ham', 'burrito', 'sausage'];
+const SEAFOOD = ['salmon', 'tuna', 'fish', 'shrimp'];
+const RESTRICTED = {
+  vegetarian: [...MEAT, ...SEAFOOD, 'caesar'],
+  vegan: [...MEAT, ...SEAFOOD, 'caesar', 'egg', 'yogurt', 'cheese', 'string cheese', 'honey', 'whey'],
+  pescatarian: MEAT,
+  halal: ['pork', 'bacon', 'ham'],
+  kosher: ['pork', 'bacon', 'ham', 'shrimp'],
+  gluten_free: ['toast', 'bread', 'pasta', 'pizza', 'granola', 'sandwich', 'burrito', 'bagel', 'caesar'],
+  dairy_free: ['yogurt', 'cheese', 'caesar', 'pizza', 'whey'],
+  nut_free: ['almond', 'peanut', 'walnut', 'cashew', 'pecan'],
+  low_carb: ['rice', 'pasta', 'bread', 'toast', 'granola', 'oatmeal', 'banana', 'potato', 'pizza'],
+  keto: ['rice', 'pasta', 'bread', 'toast', 'granola', 'oatmeal', 'banana', 'potato', 'pizza', 'apple', 'orange'],
+};
+
 export function resetDemo() {
   localStorage.setItem(KEY, JSON.stringify(buildSeed()));
 }
@@ -190,14 +207,15 @@ function recommendations(s) {
       { food_name: 'Water', estimated_calories: 0, protein_g: 0, carbs_g: 0, fat_g: 0, reason: 'At or over budget — zero-calorie hydration.' },
     ] };
   }
-  const blocked = [...s.user.allergies, ...s.user.dislikes].map((x) => x.toLowerCase());
+  const blocked = [...s.user.allergies, ...s.user.dislikes, ...(s.user.dietary_restrictions || []).flatMap((r) => RESTRICTED[r] || [])]
+    .map((x) => x.toLowerCase().replace(/[^a-z ]/g, '').trim()).filter(Boolean);
   const todayNames = new Set(todays.flatMap((e) => e.items.map((i) => i.name.toLowerCase())));
   const counts = {};
   s.entries.forEach((e) => e.items.forEach((i) => { const k = i.name; counts[k] = (counts[k] || 0) + 1; }));
   const items = Object.entries(counts)
     .sort((a, b) => b[1] - a[1])
     .map(([name]) => name)
-    .filter((n) => !todayNames.has(n.toLowerCase()) && !blocked.some((b) => n.toLowerCase().includes(b)))
+    .filter((n) => !todayNames.has(n.toLowerCase()) && !blocked.some((b) => new RegExp(`\\b${b}`).test(n.toLowerCase())))
     .map((n) => enrichItem(n, null)[0])
     .filter((it) => it.calories <= remaining)
     .slice(0, 5)
@@ -250,8 +268,9 @@ export async function demoApi(path, options = {}) {
       const [raw, conf] = parseMeal(body.text || '');
       if (!raw.length) return { items: [], parse_confidence: conf, requires_confirmation: true, nlp_error: 'Could not parse any food items from the description.', nutrition_warnings: [] };
       const enriched = raw.map((r) => enrichItem(r.name, r.quantity));
+      const c = enriched.every(([, src]) => src !== 'generic') ? Math.max(conf, 0.9) : conf;
       return {
-        items: enriched.map(([it]) => it), parse_confidence: conf, requires_confirmation: conf < 0.8, nlp_error: null,
+        items: enriched.map(([it]) => it), parse_confidence: c, requires_confirmation: c < 0.8, nlp_error: null,
         nutrition_warnings: enriched.filter(([, src]) => src === 'generic').map(([it]) => it.name),
       };
     }

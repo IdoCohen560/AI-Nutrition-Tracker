@@ -121,7 +121,7 @@ export default function Calendar() {
               <div className="cal-day-num">{d.getDate()}</div>
               {day && (
                 <div className="cal-day-stats">
-                  <div className="cal-cal">{day.consumed_calories} kcal</div>
+                  <div className="cal-cal">{day.consumed_calories}<span className="cal-unit"> kcal</span></div>
                   <div className="cal-pro">{day.total_protein_g}g P</div>
                 </div>
               )}

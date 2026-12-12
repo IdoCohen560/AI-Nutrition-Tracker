@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import AuthShell from '../components/AuthShell';
+import AuthShell, { DemoButton } from '../components/AuthShell';
 import { useAuth } from '../context/AuthContext';
 
 export default function Register() {
@@ -34,7 +34,7 @@ export default function Register() {
         <h2>Create account</h2>
         <p className="muted">Your data is saved between sessions.</p>
         <form onSubmit={submit}>
-          {err && <div className="error-banner">{err}</div>}
+          {err && <div className="error-banner">{err}{/demo/i.test(err) && <> <DemoButton className="btn linkish small" /></>}</div>}
           <label>
             Email
             <input

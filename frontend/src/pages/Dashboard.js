@@ -45,6 +45,7 @@ export default function Dashboard() {
   const { user, refreshUser } = useAuth();
   const [data, setData] = useState(null);
   const [err, setErr] = useState('');
+  const [weightVersion, setWeightVersion] = useState(0);
 
   const setRange = (r) => {
     const next = new URLSearchParams(params);
@@ -126,9 +127,9 @@ export default function Dashboard() {
           <WaterCard user={user} onUpdated={refreshUser} date={isToday ? undefined : date} />
           <StepsCard date={isToday ? undefined : date} />
           <FastingCard />
-          <AdaptiveTargetCard user={user} onApplied={() => { refreshUser(); load(); }} />
+          <AdaptiveTargetCard refreshKey={weightVersion} user={user} onApplied={() => { refreshUser(); load(); }} />
         </div>
-        <WeightCard user={user} onSaved={refreshUser} />
+        <WeightCard user={user} onSaved={() => { refreshUser(); setWeightVersion((v) => v + 1); }} />
       </section>
 
       <Calendar />
@@ -242,6 +243,8 @@ function MealCard({ mt, meal = { calories: 0, items: [] }, date, isToday }) {
   );
 }
 
+const mealNow = () => { const h = new Date().getHours(); return h < 11 ? 'breakfast' : h < 16 ? 'lunch' : h < 21 ? 'dinner' : 'snack'; };
+
 function Suggestions({ refreshKey }) {
   const [recs, setRecs] = useState(null);
   useEffect(() => {
@@ -261,7 +264,7 @@ function Suggestions({ refreshKey }) {
               <strong>{r.food_name}</strong>
               <span className="muted small">{r.estimated_calories} kcal · {fmtNum(r.protein_g, 1)} g protein</span>
             </div>
-            <Link className="btn ghost small" to={`/log?meal=dinner&text=${encodeURIComponent(r.food_name)}`}>Log it</Link>
+            <Link className="btn ghost small" to={`/log?meal=${mealNow()}&text=${encodeURIComponent(r.food_name)}`}>Log it</Link>
           </li>
         ))}
       </ul>

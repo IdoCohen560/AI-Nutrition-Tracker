@@ -61,9 +61,9 @@ export function WeightCard({ user, onSaved }) {
           <LineChart data={chart} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
             <XAxis dataKey="date" stroke="var(--muted)" fontSize={11} />
-            <YAxis stroke="var(--muted)" fontSize={11} domain={['dataMin - 1', 'dataMax + 1']} />
+            <YAxis stroke="var(--muted)" fontSize={11} allowDecimals={false} domain={[(min) => Math.floor(min - 1), (max) => Math.ceil(max + 1)]} />
             <Tooltip contentStyle={{ background: 'var(--surface)', border: '1px solid var(--border)' }} formatter={(v) => `${v} ${unit}`} />
-            <Line type="monotone" dataKey="weight" stroke="var(--accent)" strokeWidth={2} dot={{ r: 3 }} />
+            <Line type="monotone" dataKey="weight" stroke="var(--accent)" strokeWidth={2} dot={{ r: 3 }} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       )}
@@ -328,7 +328,7 @@ export function StatsCard({ refreshKey }) {
         <div>
           <p className="muted small" style={{ margin: 0 }}>Streak</p>
           <p className="stat-big streak" style={{ margin: 0 }}><Icon name="flame" size={26} /> {stats.streak_days}</p>
-          <p className="muted small">{stats.streak_days === 1 ? 'day' : 'days'}</p>
+          <p className="muted small" style={{ margin: 0 }}>{stats.streak_days === 1 ? 'day' : 'days'}</p>
         </div>
         <div>
           <p className="muted small" style={{ margin: 0 }}>Diet score</p>
@@ -348,7 +348,7 @@ export function StatsCard({ refreshKey }) {
 export { todayISO };
 
 // --------------- Adaptive calorie target ---------------
-export function AdaptiveTargetCard({ user, onApplied }) {
+export function AdaptiveTargetCard({ user, onApplied, refreshKey }) {
   const [data, setData] = useState(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -356,7 +356,7 @@ export function AdaptiveTargetCard({ user, onApplied }) {
   const load = useCallback(async () => {
     try { setData(await api('/users/me/adaptive-target')); } catch (e) { setErr(e.message); }
   }, []);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { load(); }, [load, refreshKey]);
 
   async function applyTarget() {
     if (!data) return;
@@ -457,7 +457,7 @@ export function StepsCard({ date } = {}) {
     <div className="card">
       <div className="card-header">
         <h3>Steps</h3>
-        <span className="muted small">today · ~{burnedKcal} kcal</span>
+        <span className="muted small">{date ? new Date(`${date}T00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'today'} · ~{burnedKcal} kcal</span>
       </div>
       <div className="steps-input">
         <input

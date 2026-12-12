@@ -45,3 +45,10 @@ test('unknown foods are flagged as estimates and future dates are rejected', asy
   await expect(demoApi('/logs', { method: 'POST', body: JSON.stringify({ meal_type: 'lunch', items: parsed.items, for_date: '2999-01-01' }) }))
     .rejects.toThrow('future');
 });
+
+test('suggestions honor dietary restrictions', async () => {
+  await demoApi('/users/me', { method: 'PATCH', body: JSON.stringify({ dietary_restrictions: ['vegan', 'nut_free'] }) });
+  const { items } = await demoApi('/recommendations');
+  expect(items.length).toBeGreaterThan(0);
+  expect(items.some((r) => /chicken|turkey|steak|salmon|egg|yogurt|cheese|almond|caesar/i.test(r.food_name))).toBe(false);
+});

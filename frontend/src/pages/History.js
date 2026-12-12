@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api';
 import Icon from '../components/Icon';
@@ -269,6 +269,13 @@ function EditHistory({ today, monthStart, initialDate }) {
     }
   }
 
+  useEffect(() => {
+    if (!confirmEntry) return undefined;
+    const onKey = (e) => e.key === 'Escape' && setConfirmEntry(null);
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [confirmEntry]);
+
   // Auto-dismiss undo toast after 10 seconds
   useEffect(() => {
     if (!undoItem) return;
@@ -372,14 +379,17 @@ function EditHistory({ today, monthStart, initialDate }) {
       </div>
 
       {confirmEntry && (
-        <div className="bc-backdrop" role="dialog" aria-modal="true">
+        <div
+          className="bc-backdrop" role="dialog" aria-modal="true" aria-label="Delete entry"
+          onClick={(e) => e.target === e.currentTarget && setConfirmEntry(null)}
+        >
           <div className="confirm-panel">
             <h2>Delete this entry?</h2>
             <p className="muted small" style={{ margin: '0 0 0.75rem' }}>
               From {fmtDate(selectedDate)}
             </p>
             <div className="confirm-entry">
-              <strong>{confirmEntry.meal_type}</strong> · {confirmEntry.total_calories} kcal
+              <strong>{MEAL_LABEL[confirmEntry.meal_type] || confirmEntry.meal_type}</strong> · {confirmEntry.total_calories} kcal
               <p className="small muted" style={{ margin: '0.25rem 0 0' }}>
                 {confirmEntry.description_text
                   || confirmEntry.items?.map((i) => i.name).join(', ')
@@ -390,7 +400,7 @@ function EditHistory({ today, monthStart, initialDate }) {
               You'll have 10 seconds to undo.
             </p>
             <div className="btn-row">
-              <button type="button" className="btn ghost" onClick={() => setConfirmEntry(null)}>
+              <button type="button" className="btn ghost" autoFocus onClick={() => setConfirmEntry(null)}>
                 Cancel
               </button>
               <button type="button" className="btn danger" onClick={() => performDelete(confirmEntry)}>
@@ -404,7 +414,7 @@ function EditHistory({ today, monthStart, initialDate }) {
       {undoItem && (
         <div className="undo-toast" role="status" aria-live="polite">
           <span>
-            Deleted <strong>{undoItem.entry.meal_type}</strong> from {fmtDate(undoItem.date)}
+            Deleted <strong>{MEAL_LABEL[undoItem.entry.meal_type] || undoItem.entry.meal_type}</strong> from {fmtDate(undoItem.date)}
           </span>
           <button type="button" className="btn linkish" onClick={undoDelete}>Undo</button>
           <button type="button" className="btn linkish" aria-label="Dismiss" onClick={() => setUndoItem(null)}><Icon name="x" size={16} /></button>
@@ -429,6 +439,14 @@ function DayWeight({ date, canEdit, existing, useMetric, onChange }) {
     setEditing(false);
     setErr('');
   }, [date, existing?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Units flipped: convert what is in the field (saved or mid-edit) instead of reinterpreting it.
+  const prevMetric = useRef(useMetric);
+  useEffect(() => {
+    if (prevMetric.current === useMetric) return;
+    prevMetric.current = useMetric;
+    setVal((v) => (v === '' || Number.isNaN(parseFloat(v)) ? v : (useMetric ? parseFloat(v) / 2.20462 : parseFloat(v) * 2.20462).toFixed(1)));
+  }, [useMetric]);
 
   async function save() {
     const n = parseFloat(val);
